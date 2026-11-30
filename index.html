@@ -970,7 +970,7 @@ function renderMapa(placa){
     marcadoresPorPedido.set(chaveMarcador(p),marcador);
     bounds.push([latVisual,lonVisual]);
   });
-  if(bounds.length) map.fitBounds(bounds,{padding:[45,45]});
+  // Zoom e posição ficam sob controle do usuário, mesmo após redesenhar os marcadores.
 }
 
 select.addEventListener('change',()=>{
@@ -1133,7 +1133,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
 <button id="localizacaoBtn" class="localizacaoBtn" type="button">◎ MINHA LOCALIZAÇÃO</button>
 <script>
-(function(){let wid=null,m=null,c=null,pos=null,primeira=true;const btn=document.getElementById('localizacaoBtn');function ico(){return L.divIcon({className:'',html:'<div class="localizacaoMotorista"></div>',iconSize:[24,24],iconAnchor:[12,12]});}function ok(p){const ll=[p.coords.latitude,p.coords.longitude],acc=Number(p.coords.accuracy)||0;pos=ll;if(!m){m=L.marker(ll,{icon:ico(),zIndexOffset:5000}).addTo(map);m.bindPopup('<div class="popup"><b>Sua localização</b><br>Precisão aproximada: '+Math.round(acc)+' m</div>');}else{m.setLatLng(ll);m.setPopupContent('<div class="popup"><b>Sua localização</b><br>Precisão aproximada: '+Math.round(acc)+' m</div>');}if(!c)c=L.circle(ll,{radius:acc,weight:1,opacity:.55,fillOpacity:.08}).addTo(map);else{c.setLatLng(ll);c.setRadius(acc);}btn.classList.remove('erro');btn.classList.add('ativo');btn.textContent='◎ MINHA LOCALIZAÇÃO';if(primeira){primeira=false;map.setView(ll,Math.max(map.getZoom(),16));}}function erro(e){console.warn(e);btn.classList.remove('ativo');btn.classList.add('erro');btn.textContent=e&&e.code===1?'LOCALIZAÇÃO BLOQUEADA':'GPS INDISPONÍVEL';}function iniciar(){if(!navigator.geolocation){erro({code:0});return;}if(wid!==null)return;btn.textContent='LOCALIZANDO...';wid=navigator.geolocation.watchPosition(ok,erro,{enableHighAccuracy:true,maximumAge:3000,timeout:20000});}btn.addEventListener('click',()=>{if(pos){map.setView(pos,Math.max(map.getZoom(),16));if(m)m.openPopup();}else iniciar();});iniciar();})();
+(function(){let wid=null,m=null,c=null,pos=null,primeira=true;const btn=document.getElementById('localizacaoBtn');function ico(){return L.divIcon({className:'',html:'<div class="localizacaoMotorista"></div>',iconSize:[24,24],iconAnchor:[12,12]});}function ok(p){const ll=[p.coords.latitude,p.coords.longitude],acc=Number(p.coords.accuracy)||0;pos=ll;if(!m){m=L.marker(ll,{icon:ico(),zIndexOffset:5000}).addTo(map);m.bindPopup('<div class="popup"><b>Sua localização</b><br>Precisão aproximada: '+Math.round(acc)+' m</div>');}else{m.setLatLng(ll);m.setPopupContent('<div class="popup"><b>Sua localização</b><br>Precisão aproximada: '+Math.round(acc)+' m</div>');}if(!c)c=L.circle(ll,{radius:acc,weight:1,opacity:.55,fillOpacity:.08}).addTo(map);else{c.setLatLng(ll);c.setRadius(acc);}btn.classList.remove('erro');btn.classList.add('ativo');btn.textContent='◎ MINHA LOCALIZAÇÃO';if(primeira){primeira=false;}}function erro(e){console.warn(e);btn.classList.remove('ativo');btn.classList.add('erro');btn.textContent=e&&e.code===1?'LOCALIZAÇÃO BLOQUEADA':'GPS INDISPONÍVEL';}function iniciar(){if(!navigator.geolocation){erro({code:0});return;}if(wid!==null)return;btn.textContent='LOCALIZANDO...';wid=navigator.geolocation.watchPosition(ok,erro,{enableHighAccuracy:true,maximumAge:3000,timeout:20000});}btn.addEventListener('click',()=>{if(pos){map.setView(pos,Math.max(map.getZoom(),16));if(m)m.openPopup();}else iniciar();});iniciar();})();
 </script>
 </body>
 </html>
