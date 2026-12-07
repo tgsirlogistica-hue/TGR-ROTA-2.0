@@ -399,7 +399,7 @@ async function carregarPix(){
     const idx=nome=>cab.indexOf(nome);
     const pos={
       cliente:idx('CODIGO CLIENTE'),
-      nf:idx('NF'),
+      nf:1, // Coluna B do pix.csv: número da Nota Fiscal
       valor:idx('VALOR PIX'),
       payload:idx('PIX COPIA E COLA'),
       enderecoPix:3
