@@ -320,7 +320,7 @@ async function carregarBaseClientes(){
     const cab=linhas[0].map(normalizarCabecalho);
     const posCod=cab.indexOf('cod');
     const posFantasia=cab.indexOf('fantasia');
-    const posRazao=cab.findIndex(c=>['razao social','razao','nome cliente','nome do cliente','cliente'].includes(c));
+    const posRazao=cab.findIndex(c=>['razao social','razao','nome do cliente','nome cliente'].includes(c));
     if(posCod<0 || posFantasia<0) throw new Error('Colunas cod/fantasia não encontradas.');
 
     dadosClientes.clear();
@@ -342,12 +342,10 @@ async function carregarBaseClientes(){
 function nomeFantasiaCliente(codigo){
   return dadosClientes.get(normalizarCodigoCliente(codigo)) || 'Não informado';
 }
-function razaoSocialCliente(codigo){
-  return dadosRazoesSociais.get(normalizarCodigoCliente(codigo)) || '';
-}
-function notasFiscaisCliente(codigo){
-  const cobrancas=dadosPix.get(normalizarCodigoCliente(codigo))||[];
-  return [...new Set(cobrancas.map(c=>String(c.nf||'').trim()).filter(Boolean))];
+
+function notasFiscaisDoPix(codigo){
+  const infos=dadosPix.get(normalizarCodigoCliente(codigo)) || [];
+  return [...new Set(infos.map(info=>String(info.nf||'').trim()).filter(Boolean))];
 }
 
 
@@ -399,7 +397,7 @@ async function carregarPix(){
     const idx=nome=>cab.indexOf(nome);
     const pos={
       cliente:idx('CODIGO CLIENTE'),
-      nf:1, // Coluna B do pix.csv: número da Nota Fiscal
+      nf:idx('NF'),
       valor:idx('VALOR PIX'),
       payload:idx('PIX COPIA E COLA'),
       enderecoPix:3
@@ -409,7 +407,7 @@ async function carregarPix(){
     linhas.slice(1).forEach(cols=>{
       const cliente=normalizarCodigoCliente(cols[pos.cliente]);
       const payload=String(cols[pos.payload]??'').trim();
-      if(!cliente || (!payload && !String(cols[pos.nf]??'').trim())) return;
+      if(!cliente || !payload) return;
       if(!dadosPix.has(cliente)) dadosPix.set(cliente,[]);
       dadosPix.get(cliente).push({
         nf:String(cols[pos.nf]??'').trim(),
@@ -971,8 +969,8 @@ function renderMapa(placa){
 
     const popup='<div class="popup">'+
       '<b>Cliente:</b> '+esc(nomeFantasiaCliente(p.cliente))+'<br>'+
-      '<b>Razão social:</b> '+esc(razaoSocialCliente(p.cliente)||'Não informada na base')+'<br>'+
-      '<b>NF:</b> '+esc(notasFiscaisCliente(p.cliente).join(', ')||'Não disponível no PIX')+'<br>'+
+      '<b>Razão social:</b> '+esc(dadosRazoesSociais.get(normalizarCodigoCliente(p.cliente))||'Não informada')+'<br>'+
+      '<b>NF:</b> '+esc(notasFiscaisDoPix(p.cliente).join(', ')||'Não localizada no PIX')+'<br>'+
       '<b>Código do cliente:</b> '+esc(p.cliente)+'<br>'+
       '<b>Ordem de entrega:</b> '+esc(numeroParada(p,i))+'<br>'+
       '<b>Pedido:</b> '+esc(p.pedido)+'<br>'+
