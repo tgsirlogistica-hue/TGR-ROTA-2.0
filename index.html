@@ -208,7 +208,7 @@ if ('serviceWorker' in navigator) {
 <script>
 let dados=[];
 let dadosPix=new Map();
-let dadosClientes=new Map(); let dadosRazoesSociais=new Map();
+let dadosClientes=new Map();
 let dadosAtendimento=new Map();
 
 function parseCSV(texto){
@@ -320,16 +320,12 @@ async function carregarBaseClientes(){
     const cab=linhas[0].map(normalizarCabecalho);
     const posCod=cab.indexOf('cod');
     const posFantasia=cab.indexOf('fantasia');
-    const posRazao=cab.findIndex(c=>['razao social','razao','nome do cliente','nome cliente'].includes(c));
     if(posCod<0 || posFantasia<0) throw new Error('Colunas cod/fantasia não encontradas.');
 
     dadosClientes.clear();
-    dadosRazoesSociais.clear();
     linhas.slice(1).forEach(cols=>{
       const codigo=normalizarCodigoCliente(cols[posCod]);
       const fantasia=String(cols[posFantasia]??'').trim();
-      const razao=posRazao>=0?String(cols[posRazao]??'').trim():'';
-      if(codigo && razao && !dadosRazoesSociais.has(codigo))dadosRazoesSociais.set(codigo,razao);
       if(codigo && fantasia && !dadosClientes.has(codigo)){
         dadosClientes.set(codigo,fantasia);
       }
@@ -342,12 +338,6 @@ async function carregarBaseClientes(){
 function nomeFantasiaCliente(codigo){
   return dadosClientes.get(normalizarCodigoCliente(codigo)) || 'Não informado';
 }
-
-function notasFiscaisDoPix(codigo){
-  const infos=dadosPix.get(normalizarCodigoCliente(codigo)) || [];
-  return [...new Set(infos.map(info=>String(info.nf||'').trim()).filter(Boolean))];
-}
-
 
 function horaPreferencial(valor){
   if(typeof valor==='number' && Number.isFinite(valor)){
@@ -407,7 +397,7 @@ async function carregarPix(){
     linhas.slice(1).forEach(cols=>{
       const cliente=normalizarCodigoCliente(cols[pos.cliente]);
       const payload=String(cols[pos.payload]??'').trim();
-      if(!cliente) return; // A NF deve ser carregada mesmo quando não existe PIX
+      if(!cliente || !payload) return;
       if(!dadosPix.has(cliente)) dadosPix.set(cliente,[]);
       dadosPix.get(cliente).push({
         nf:String(cols[pos.nf]??'').trim(),
@@ -969,8 +959,6 @@ function renderMapa(placa){
 
     const popup='<div class="popup">'+
       '<b>Cliente:</b> '+esc(nomeFantasiaCliente(p.cliente))+'<br>'+
-      '<b>Razão social:</b> '+esc(dadosRazoesSociais.get(normalizarCodigoCliente(p.cliente))||'Não informada')+'<br>'+
-      '<b>NF:</b> '+esc(notasFiscaisDoPix(p.cliente).join(', ')||'Não localizada no PIX')+'<br>'+
       '<b>Código do cliente:</b> '+esc(p.cliente)+'<br>'+
       '<b>Ordem de entrega:</b> '+esc(numeroParada(p,i))+'<br>'+
       '<b>Pedido:</b> '+esc(p.pedido)+'<br>'+
