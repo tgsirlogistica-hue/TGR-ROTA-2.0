@@ -407,7 +407,7 @@ async function carregarPix(){
     linhas.slice(1).forEach(cols=>{
       const cliente=normalizarCodigoCliente(cols[pos.cliente]);
       const payload=String(cols[pos.payload]??'').trim();
-      if(!cliente || !payload) return;
+      if(!cliente) return; // A NF deve ser carregada mesmo quando não existe PIX
       if(!dadosPix.has(cliente)) dadosPix.set(cliente,[]);
       dadosPix.get(cliente).push({
         nf:String(cols[pos.nf]??'').trim(),
